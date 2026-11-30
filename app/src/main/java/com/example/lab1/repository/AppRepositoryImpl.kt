@@ -1,10 +1,41 @@
 package com.example.lab1.repository
 
+import com.example.lab1.dao.AppDao
 import com.example.lab1.model.Artist
 import com.example.lab1.model.Song
 import com.example.lab1.model.MyListable
+import com.example.lab1.util.toDomain
+import com.example.lab1.util.toEntity
 
-class AppRepositoryImpl : AppRepository {
+class AppRepositoryImpl(private val appDao: AppDao) : AppRepository {
+    override suspend fun addArtistsToDb(artists: List<Artist>) =
+        appDao.insertAllArtists(artists.map { it.toEntity() })
+
+    override suspend fun addSongsToDb(songs: List<Song>) =
+        appDao.insertAllSongs(songs.map { it.toEntity() })
+
+    override suspend fun getAllDataFromDb(): List<MyListable> =
+        appDao.getArtists().map { it.toDomain() } +
+                appDao.getSongs().map { it.toDomain() }
+
+    override suspend fun updateSongInDb(song: Song) = appDao.updateSong(song.toEntity())
+    override suspend fun updateArtistInDb(artist: Artist) = appDao.updateArtist(artist.toEntity())
+    override suspend fun deleteSong(song: Song) = appDao.delSong(song.toEntity())
+    override suspend fun deleteArtist(artist: Artist) = appDao.delArtist(artist.toEntity())
+
+    override fun getLocalArtists(): List<Artist> {
+        return myArtistList
+    }
+
+    override fun getLocalSongs(): List<Song> {
+        return myAppList.filterIsInstance<Song>()
+    }
+
+    override suspend fun clearAllData() {
+        appDao.delAllSongs()
+        appDao.delAllArtists()
+    }
+
     val myArtistList: List<Artist> = listOf(
         Artist("Black Sky Giant", "Argentina", 1),
         Artist("Karl Casey", "USA", 2),
