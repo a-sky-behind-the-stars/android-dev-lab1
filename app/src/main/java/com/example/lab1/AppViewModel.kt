@@ -26,6 +26,38 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _PlaylistScreenText.value = newString
     }
 
+    fun loadFromApi() = viewModelScope.launch {
+        val tracks = appRepository.loadSongsFromApi("synthwave")
+
+        if (tracks.isEmpty()) {
+            updateMusicScreenText("Не вдалося завантажити дані")
+            return@launch
+        }
+
+        appRepository.clearAllData()
+
+        val artists = tracks.map { it.artist }.distinctBy { it.id }
+        val rowIds = appRepository.addArtistsToDb(
+            artists.map { Artist(name = it.name, country = "", id = 0) }
+        )
+        val localId = artists.zip(rowIds).associate { (dto, rowId) -> dto.id to rowId }
+
+        val songs = tracks.map {
+            Song(
+                title = it.title,
+                durationSec = it.duration,
+                artist = Artist(
+                    name = it.artist.name,
+                    country = "",
+                    id = localId.getValue(it.artist.id).toInt()
+                ),
+                id = 0
+            )
+        }
+        appRepository.addSongsToDb(songs)
+        loadAll()
+    }
+
     private val _selectedSong = MutableLiveData<Song?>(null)
     val selectedSong: LiveData<Song?> = _selectedSong
 

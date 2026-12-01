@@ -1,5 +1,7 @@
 package com.example.lab1.repository
 
+import com.example.lab1.api.DeezerApi
+import com.example.lab1.dto.TrackDto
 import com.example.lab1.dao.AppDao
 import com.example.lab1.model.Artist
 import com.example.lab1.model.Song
@@ -7,7 +9,19 @@ import com.example.lab1.model.MyListable
 import com.example.lab1.util.toDomain
 import com.example.lab1.util.toEntity
 
-class AppRepositoryImpl(private val appDao: AppDao) : AppRepository {
+class AppRepositoryImpl(
+    private val appDao: AppDao,
+    private val api: DeezerApi
+) : AppRepository {
+    override suspend fun loadSongsFromApi(query: String): List<TrackDto> {
+        val response = api.searchTracks(query)
+        return if (response.isSuccessful) {
+            response.body()?.data ?: emptyList()
+        } else {
+            emptyList()
+        }
+    }
+
     override suspend fun addArtistsToDb(artists: List<Artist>) =
         appDao.insertAllArtists(artists.map { it.toEntity() })
 

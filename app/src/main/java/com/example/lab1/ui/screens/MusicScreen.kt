@@ -66,6 +66,8 @@ fun MusicScreen(username: String,
             }
 
         }
+        Button(modifier = Modifier.fillMaxWidth(),
+            onClick = { appViewModel.loadFromApi() }) { Text("Завантажити з API") }
 
         Button(modifier = Modifier.fillMaxWidth(),
             onClick = { appViewModel.seedDb() }) { Text("Заповнити БД") }

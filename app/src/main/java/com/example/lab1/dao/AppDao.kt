@@ -18,7 +18,7 @@ interface AppDao {
     suspend fun insertArtist(artistEntity: ArtistEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAllArtists(artistsEntity: List<ArtistEntity>)
+    suspend fun insertAllArtists(artistsEntity: List<ArtistEntity>): List<Long>
 
     @Update
     suspend fun updateArtist(artistEntity: ArtistEntity)
